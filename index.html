@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Financial Report Builder</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="hero">
+        <div>
+          <p class="eyebrow">Finance workspace</p>
+          <h1>Financial Report Builder</h1>
+          <p>
+            Create a clear management report with profit, liquidity, leverage, and runway metrics in one live dashboard.
+          </p>
+        </div>
+        <div class="hero-card">
+          <span id="health-badge" data-tone="positive">Healthy</span>
+          <strong id="report-title">Company · Period</strong>
+          <small id="snapshot-date">Prepared today</small>
+          <p id="health-message">Complete the form to generate an executive summary.</p>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <form id="report-form" class="panel input-panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Inputs</p>
+              <h2>Report details</h2>
+            </div>
+            <button id="load-sample" type="button" class="ghost-button">Load sample</button>
+          </div>
+
+          <div class="field-grid">
+            <label>
+              Company name
+              <input name="companyName" type="text" required />
+            </label>
+            <label>
+              Reporting period
+              <input name="period" type="text" required />
+            </label>
+            <label>
+              Prepared by
+              <input name="preparedBy" type="text" />
+            </label>
+            <label>
+              Revenue
+              <input name="revenue" type="number" min="0" step="100" />
+            </label>
+            <label>
+              Cost of goods
+              <input name="costOfGoods" type="number" min="0" step="100" />
+            </label>
+            <label>
+              Operating expenses
+              <input name="operatingExpenses" type="number" min="0" step="100" />
+            </label>
+            <label>
+              Cash
+              <input name="cash" type="number" min="0" step="100" />
+            </label>
+            <label>
+              Current assets
+              <input name="currentAssets" type="number" min="0" step="100" />
+            </label>
+            <label>
+              Current liabilities
+              <input name="currentLiabilities" type="number" min="0" step="100" />
+            </label>
+            <label>
+              Total assets
+              <input name="totalAssets" type="number" min="0" step="100" />
+            </label>
+            <label>
+              Total liabilities
+              <input name="totalLiabilities" type="number" min="0" step="100" />
+            </label>
+          </div>
+
+          <label>
+            Management notes
+            <textarea name="notes" rows="5"></textarea>
+          </label>
+
+          <div class="button-row">
+            <button type="submit">Update report</button>
+            <button id="export-csv" type="button" class="secondary-button">Export CSV</button>
+            <button id="reset-report" type="button" class="ghost-button">Reset</button>
+          </div>
+        </form>
+
+        <section class="panel output-panel" aria-live="polite">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Dashboard</p>
+              <h2>Financial snapshot</h2>
+            </div>
+          </div>
+
+          <div id="metric-grid" class="metric-grid"></div>
+
+          <div class="chart-card">
+            <h3>Performance overview</h3>
+            <div id="chart-bars" class="chart-bars"></div>
+          </div>
+
+          <article class="report-card">
+            <h3>Executive summary</h3>
+            <div id="report-body"></div>
+          </article>
+        </section>
+      </section>
+    </main>
+    <script type="module" src="/src/app.js"></script>
+  </body>
+</html>
