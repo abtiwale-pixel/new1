@@ -12,6 +12,7 @@ const percentFormatter = new Intl.NumberFormat('en-US', {
 export const defaultReport = {
   companyName: 'Acme Growth Partners',
   period: 'Q2 2026',
+  periodMonths: 3,
   preparedBy: 'Finance Team',
   revenue: 1280000,
   costOfGoods: 465000,
@@ -48,11 +49,14 @@ export function calculateReport(rawReport) {
   const grossProfit = revenue - costOfGoods;
   const netIncome = grossProfit - operatingExpenses;
   const equity = totalAssets - totalLiabilities;
-  const currentRatio = currentLiabilities === 0 ? 0 : currentAssets / currentLiabilities;
+  const currentRatio = currentLiabilities > 0 ? currentAssets / currentLiabilities : null;
   const profitMargin = revenue === 0 ? 0 : netIncome / revenue;
   const grossMargin = revenue === 0 ? 0 : grossProfit / revenue;
-  const debtToAssets = totalAssets === 0 ? 0 : totalLiabilities / totalAssets;
-  const runwayMonths = operatingExpenses === 0 ? 0 : cash / (operatingExpenses / 3);
+  const periodMonths = Number(report.periodMonths);
+  const debtToAssets = totalAssets > 0 ? totalLiabilities / totalAssets : null;
+  const runwayMonths = Number.isInteger(periodMonths) && periodMonths > 0 && operatingExpenses > 0
+    ? cash / (operatingExpenses / periodMonths)
+    : null;
 
   return {
     ...report,
@@ -80,19 +84,22 @@ export function formatCurrency(value) {
 }
 
 export function formatPercent(value) {
-  return percentFormatter.format(toNumber(value));
+  return value === null ? 'N/A' : percentFormatter.format(toNumber(value));
 }
 
 export function formatRatio(value) {
-  return toNumber(value).toFixed(2);
+  return value === null ? 'N/A' : toNumber(value).toFixed(2);
 }
 
 export function getReportHealth(report) {
   const calculated = calculateReport(report);
   const score = [
     calculated.netIncome > 0,
-    calculated.currentRatio >= 1.5,
-    calculated.debtToAssets <= 0.6,
+    calculated.currentRatio >= 1.5 || (
+      calculated.currentLiabilities === 0 && calculated.currentAssets > 0
+      && String(report.currentLiabilities ?? defaultReport.currentLiabilities).trim() !== ''
+    ),
+    calculated.debtToAssets !== null && calculated.debtToAssets <= 0.6,
     calculated.runwayMonths >= 6,
   ].filter(Boolean).length;
 
@@ -100,7 +107,7 @@ export function getReportHealth(report) {
     return {
       label: 'Healthy',
       tone: 'positive',
-      message: 'The company is profitable with solid liquidity and manageable leverage.',
+      message: 'The report meets at least three of the four financial health criteria.',
     };
   }
 
@@ -119,22 +126,27 @@ export function getReportHealth(report) {
   };
 }
 
+function spreadsheetText(value) {
+  const text = String(value);
+  return /^(?:[\t\r\n]|\s*[=+\-@＝＋－＠])/u.test(text) ? "'" + text : text;
+}
+
 export function buildCsv(report) {
   const calculated = calculateReport(report);
   const rows = [
     ['Metric', 'Value'],
-    ['Company', calculated.companyName],
-    ['Period', calculated.period],
+    ['Company', spreadsheetText(calculated.companyName)],
+    ['Period', spreadsheetText(calculated.period)],
     ['Revenue', calculated.revenue],
     ['Cost of Goods', calculated.costOfGoods],
     ['Gross Profit', calculated.grossProfit],
     ['Operating Expenses', calculated.operatingExpenses],
     ['Net Income', calculated.netIncome],
     ['Cash', calculated.cash],
-    ['Current Ratio', calculated.currentRatio.toFixed(2)],
+    ['Current Ratio', formatRatio(calculated.currentRatio)],
     ['Gross Margin', calculated.grossMargin.toFixed(3)],
     ['Profit Margin', calculated.profitMargin.toFixed(3)],
-    ['Debt to Assets', calculated.debtToAssets.toFixed(3)],
+    ['Debt to Assets', calculated.debtToAssets?.toFixed(3) ?? 'N/A'],
     ['Equity', calculated.equity],
   ];
 

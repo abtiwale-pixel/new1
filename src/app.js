@@ -83,14 +83,15 @@ function updateChart(report) {
 }
 
 function renderReport() {
-  const report = calculateReport(getFormData());
-  const health = getReportHealth(report);
+  const formData = getFormData();
+  const report = calculateReport(formData);
+  const health = getReportHealth(formData);
   const generatedAt = new Date().toLocaleString([], {
     dateStyle: 'medium',
     timeStyle: 'short',
   });
 
-  saveReport(getFormData());
+  saveReport(formData);
   reportTitle.textContent = `${report.companyName} · ${report.period}`;
   snapshotDate.textContent = `Prepared by ${report.preparedBy || 'Finance Team'} · ${generatedAt}`;
   healthBadge.textContent = health.label;
@@ -103,12 +104,12 @@ function renderReport() {
     createMetric('Gross profit', formatCurrency(report.grossProfit), `${formatPercent(report.grossMargin)} gross margin`, 'positive'),
     createMetric('Net income', formatCurrency(report.netIncome), `${formatPercent(report.profitMargin)} profit margin`, report.netIncome >= 0 ? 'positive' : 'danger'),
     createMetric('Current ratio', formatRatio(report.currentRatio), 'Current assets / current liabilities', report.currentRatio >= 1.5 ? 'positive' : 'warning'),
-    createMetric('Debt to assets', formatPercent(report.debtToAssets), 'Lower indicates less leverage', report.debtToAssets <= 0.6 ? 'positive' : 'warning'),
-    createMetric('Cash runway', `${formatRatio(report.runwayMonths)} mo`, 'Cash divided by monthly operating expense', report.runwayMonths >= 6 ? 'positive' : 'warning'),
+    createMetric('Debt to assets', formatPercent(report.debtToAssets), 'Lower indicates less leverage', report.debtToAssets !== null && report.debtToAssets <= 0.6 ? 'positive' : 'warning'),
+    createMetric('Cash runway', report.runwayMonths === null ? 'N/A' : `${formatRatio(report.runwayMonths)} mo`, 'Cash divided by monthly operating expense', report.runwayMonths >= 6 ? 'positive' : 'warning'),
   );
 
   reportBody.innerHTML = `
-    <p>${report.notes || 'No management notes were provided.'}</p>
+    <p></p>
     <ul>
       <li><strong>Profitability:</strong> ${report.netIncome >= 0 ? 'Positive' : 'Negative'} net income of ${formatCurrency(report.netIncome)}.</li>
       <li><strong>Liquidity:</strong> Current ratio is ${formatRatio(report.currentRatio)}, based on ${formatCurrency(report.currentAssets)} in current assets and ${formatCurrency(report.currentLiabilities)} in current liabilities.</li>
@@ -116,6 +117,7 @@ function renderReport() {
     </ul>
   `;
 
+  reportBody.querySelector('p').textContent = report.notes || 'No management notes were provided.';
   updateChart(report);
 }
 
@@ -149,6 +151,7 @@ sampleButton.addEventListener('click', () => {
     ...defaultReport,
     companyName: 'Northstar Retail Group',
     period: 'FY 2025',
+    periodMonths: 12,
     revenue: 3650000,
     costOfGoods: 1840000,
     operatingExpenses: 970000,

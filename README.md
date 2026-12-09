@@ -10,6 +10,8 @@ A lightweight browser app for preparing a financial report. Enter company result
 - CSV export for sharing the report with stakeholders.
 - Local browser storage so edits persist between sessions.
 
+Enter the length of the reporting period in months to calculate cash runway from monthly operating expenses. Existing saved reports without a period length use the previous three-month default.
+
 ## Run locally
 
 ```bash
